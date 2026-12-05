@@ -4,8 +4,8 @@
 {% assign product_category = sinalite_data.category.value %}
 {% assign custom_services = product.metafields.additional.servicings.value %}
 {% assign custom_finishings = product.metafields.additional.finishings.value %}
-{% assign allow_custom_sizes = product.metafields.sinalite.custom_sizes.value %}
-{% assign allow_custom_quantity = product.metafields.sinalite.custom_quantity.value %}
+{% assign allow_custom_sizes = sinalite_data.custom_sizes %}
+{% assign allow_custom_quantity = sinalite_data.custom_quantity %}
 
 <form name="services" style="display: none;" id="services"></form>
 <form name="finishings" style="display: none;" id="finishings"></form>

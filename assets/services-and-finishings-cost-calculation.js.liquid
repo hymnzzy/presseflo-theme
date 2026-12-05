@@ -527,6 +527,13 @@ confirmButton.addEventListener("click", function (e) {
     lineItems,
   }; */
 
+  if (customSizeCheck?.checked) {
+    lineItem.customAttributes.push({ key: "__custom_size", value: `${customWidth.value} x ${customHeight.value}` });
+  }
+  if (customQtyCheck?.checked) {
+    lineItem.customAttributes.push({ key: "__custom_qty", value: customQty.value });
+  }
+
   lineItem.customAttributes.push({
     key: "__finalPrice",
     value: [

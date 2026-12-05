@@ -236,8 +236,8 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.3; }
   }
-  product-price.price-loading .price,
-  product-price.price-loading ~ .shipping-estimate [data-ship-cost] {
+  [ref="priceContainer"].price-loading .price,
+  [ref="priceContainer"].price-loading ~ .shipping-estimate [data-ship-cost] {
     animation: price-pulse 1s ease-in-out infinite;
   }
   span.error[data-error]:before{

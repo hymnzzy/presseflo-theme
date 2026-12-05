@@ -103,6 +103,7 @@
     <label class="form__label" for="{{ service.name }}">{{ service.name | upcase }}</label>
     <div class="variant-option__select-wrapper">
       <select form="null" data-customizations="services" required class="variant-option__select" id="{{ service.name }}" name="Service: {{ service.name | escape }}">
+        {% comment %}TODO: data attr encodes full pricing (set_up_fee, price_per, items) — JS ignores it and re-fetches via Storefront API instead. Fix: read data attr in finalizePrice(), remove getCostData() + STOREFRONT_ACCESS_TOKEN.{% endcomment %}
         {% for service_option in service.options.value %}
         <option {% if forloop.first %}selected{% endif %} data="{{ service_option | json | base64_encode }}" value="{{ service_option.name | escape }}">
           {{ service_option.name | upcase }}
@@ -253,6 +254,7 @@
     }
   }
 </style>
+{{ 'md5.js' | asset_url | script_tag }}
 {{ 'services-and-finishings-cost-calculation.js' | asset_url | script_tag }}
 <script>
   {{ product.metafields.sinalite.options_logic }}

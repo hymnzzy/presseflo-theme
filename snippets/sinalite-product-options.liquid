@@ -232,6 +232,14 @@
   #sina-options #add-to-cart:is(.added) added {
     display: block;
   }
+  @keyframes price-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  product-price.price-loading .price,
+  product-price.price-loading ~ .shipping-estimate [data-ship-cost] {
+    animation: price-pulse 1s ease-in-out infinite;
+  }
   span.error[data-error]:before{
     content:attr(data-error);
     color: red;

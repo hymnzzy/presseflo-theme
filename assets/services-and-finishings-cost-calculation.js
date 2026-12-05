@@ -16,6 +16,7 @@ var finishingscost = 0;
 var inhousecost = 0;
 var __sinaliteData = {};
 var _priceAbortCtrl = null;
+const priceHolder = sinaform.querySelector("product-price");
 
 var sizeFld = sinaform.querySelector("#size[data-basics]");
 var qtyFld = sinaform.querySelector("#qty[data-basics]");
@@ -219,6 +220,7 @@ async function fetchPrice() {
   jobField.setAttribute("form", "null");
   confirmButton.removeAttribute("disabled");
   confirmButton.classList.add("loading");
+  priceHolder.classList.add("price-loading");
 
   if (!sinaform.reportValidity()) return jobField.removeAttribute("form");
 
@@ -341,6 +343,7 @@ async function fetchPrice() {
 }
 
 async function finalizePrice() {
+  priceHolder.classList.add("price-loading");
   servicescost = 0;
   finishingscost = 0;
 
@@ -387,6 +390,7 @@ async function finalizePrice() {
   document.querySelectorAll(
     ".product-details [ref=\"priceContainer\"] .price"
   ).forEach(priceElm => priceElm.innerHTML = formatCurrency(sinacost + inhousecost + servicescost + finishingscost));
+  priceHolder.classList.remove("price-loading");
 }
 
 ["change", "keyup"].forEach(evt => 

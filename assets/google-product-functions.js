@@ -1,6 +1,6 @@
 const SHOPIFY_STOREFRONT_API_URL = `https://${Shopify.shop}/api/2025-04/graphql.json`;
 const STOREFRONT_ACCESS_TOKEN = "f658edc313647d6453f53e94ba7b1b6b";
-const APP_HOST = "https://pressflo-b6t5.onrender.com";
+const APP_HOST = "https://presseflo-shopify-manager.onrender.com";
 
 const googleForm = document.getElementById("google-sheet-options");
 const confirmButton = googleForm.querySelector("#add-to-cart");

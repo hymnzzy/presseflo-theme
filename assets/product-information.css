@@ -1,0 +1,187 @@
+
+.custom-product-information slideshow-controls[thumbnails]:is([pagination-position=left]):not([controls-on-media]) .slideshow-controls__thumbnails-container {
+    position: absolute;
+    top: 50%;
+    left: 0px;
+    width: fit-content;
+    transform: translateY(-50%);
+}
+.custom-product-information slideshow-controls[thumbnails]:is([pagination-position=right]):not([controls-on-media]) .slideshow-controls__thumbnails-container {
+    position: absolute;
+    top: 50%;
+    right: 0px;
+    width: fit-content;
+    transform: translateY(-50%);
+}
+.custom-product-information media-gallery:has(slideshow-controls[thumbnails]:is([pagination-position=right]):not([controls-on-media])) button.slideshow-control--previous,
+.custom-product-information media-gallery:has(slideshow-controls[thumbnails]:is([pagination-position=right]):not([controls-on-media])) button.slideshow-control--next,
+.custom-product-information media-gallery:has(slideshow-controls[thumbnails]:is([pagination-position=left]):not([controls-on-media])) button.slideshow-control--previous,
+.custom-product-information media-gallery:has(slideshow-controls[thumbnails]:is([pagination-position=left]):not([controls-on-media])) button.slideshow-control--next {
+    display: none;
+}
+.custom-product-information slideshow-controls[thumbnails]:is([pagination-position=left]):not([controls-on-media]) .slideshow-controls__thumbnails,
+.custom-product-information slideshow-controls[thumbnails]:is([pagination-position=left]):not([controls-on-media]) .slideshow-controls__thumbnails {
+    padding: 0 !important;
+    gap: 0px !important;   
+}
+.custom-product-information .slideshow-controls__thumbnails .slideshow-controls__thumbnail {
+    border: 1px solid #cfcfcf;
+    background-color: transparent;
+    opacity: 0.75;
+}
+.custom-product-information .slideshow-controls__thumbnails .slideshow-controls__thumbnail.slideshow-control:is([aria-selected=true]) {
+    border: 1px solid #007ac9;
+    opacity: 1;
+}
+.custom-product-information .group-block-content .h2 h1  {
+    font-size: 36px;
+    font-weight: 500;
+}
+.custom-product-information .group-block-content .paragraph p {
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 300;
+}
+.custom-product-information .text-block>* {
+    max-width: 100%;
+}
+.custom-product-information .priceContainer .unit-price {
+    display: inline-block;
+}
+.custom-product-information .priceContainer .price {
+    font-size: 26px;
+    letter-spacing: 0px;
+}
+.priceContainer > *:not(:last-child) {
+    margin-right: 6px;
+}
+.custom-product-information .priceContainer .price-label-top,
+.custom-product-information .priceContainer .compare-at-price,
+.custom-product-information .priceContainer .unit-price  {
+    font-size: 14px;
+    letter-spacing: 0px;
+    opacity: .4;
+    text-transform: uppercase;
+    color: #000;
+}
+.custom-product-information .priceContainer .price-label-top {
+    margin-bottom: 0;
+}
+.custom-product-information .product-quotation-wrapper {
+    border: 1px solid #e5e5e5;
+}
+.custom-product-information .product-quote-inner--title {
+    font-size: 16px;
+    margin: 1px;
+    line-height: 1.1;
+    font-weight: 600;
+    text-transform: capitalize;
+    letter-spacing: 0px;
+}
+.custom-product-information .product-quote-inner-text {
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 300;
+    margin: 0;
+}
+.custom-product-information .product-quote-inner-item {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+}
+.custom-product-information .product-quotation-wrapper > div:not(:last-child) .product-quote-inner-item::after {
+    content: "";
+    border-bottom: 1px solid #e5e5e5;
+    bottom: 0px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+}
+.custom-product-information .product-quote-inner-btn {
+    display: inline-block;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    font-weight: 400;
+    text-transform: uppercase;
+    text-align: center;
+    letter-spacing: 0px;
+    background-color: transparent;
+    color: #000;
+    padding: 15px;
+    border: 2px solid #000;
+    border-radius: 24px;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    box-sizing: border-box;
+    min-width: 200px;
+}
+.custom-product-information .product-quote-inner-btn:hover {
+    background-color: #000;
+    color: #fff;
+}
+.custom-product-information .product-quote-inner--desc {
+    flex: 1;
+    text-align: center;
+}
+.custom-product-information .shopify-block {
+    width: 100%;
+}
+.custom-product-information #sina-options {
+    min-width: 300px;
+}
+.custom-product-information .desktop-hide {
+    display: none;
+}
+@media screen and (min-width: 750px) {
+    .custom-product-information .product-information__grid--random {
+        grid-template-columns: repeat(2, 50%) !important;
+        grid-template-rows: auto auto minmax(100%, 100%) !important;
+    }
+}
+@media screen and (max-width: 749px) {
+    .custom-product-information .priceContainer .price {
+        font-size: 22px;
+    }
+    .custom-product-information .group-block-content .h2 h1 {
+        font-size: 28px;
+    }
+    .custom-product-information .product-quote-inner-item {
+        flex-direction: column;
+    }
+    .custom-product-information .product-quote-inner-btn {
+        width: 100%;
+        min-width: 200px;
+    }
+    .custom-product-information .slideshow-controls__dots button:after {
+        background-color: #000;
+    }
+    .custom-product-information .slideshow-controls__dots button[aria-selected=true] {
+        border: 1px solid #000;
+    }
+    .custom-product-information .product-quote-inner--title {
+        margin: 1px 1px 3px;
+    }
+    .custom-product-information .desktop-hide {
+        display: block;
+    }
+    .custom-product-information .mobile-hide {
+        display: none;
+    }
+    .custom-product-information .product-details {
+        display: block;
+    }
+    .custom-product-information .product-quotation-wrapper {
+        border-block: 1px solid #e5e5e5;
+        margin: 0 -16px;
+    }
+    .custom-product-information slideshow-controls[controls-on-media] {
+        position: unset;
+    }
+    .custom-product-information slideshow-component:has(slideshow-controls[thumbnails]):has(slideshow-controls[pagination-position=left]) {
+        display: block;
+    }
+}

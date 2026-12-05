@@ -1,0 +1,228 @@
+{% doc %}
+  @prompt
+    Create a "Request a Quote" page section with a clean, professional form including the following fields: Full Name, Email Address, Phone Number, Product/Service of Interest, Quantity, and a Message/Additional Details text area. Include a Submit button. The form should match the store's theme styling, handle form submission, and display a thank-you confirmation message after submission. The section should be suitable for use on a standalone page template.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-quote-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.section_padding }}px 24px;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-quote__inner-{{ ai_gen_id }} {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .ai-quote__heading-{{ ai_gen_id }} {
+    margin: 0 0 12px;
+    color: {{ block.settings.heading_color }};
+    font-family: {{ block.settings.heading_font.family }};
+    font-size: {{ block.settings.heading_size }}px;
+    line-height: 1.15;
+  }
+
+  .ai-quote__intro-{{ ai_gen_id }} {
+    margin: 0 0 28px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .ai-quote__form-{{ ai_gen_id }} {
+    display: grid;
+    gap: 18px;
+  }
+
+  .ai-quote__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .ai-quote__field-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .ai-quote__label-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .ai-quote__input-{{ ai_gen_id }} {
+    width: 100%;
+    min-height: 50px;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_radius }}px;
+    background: {{ block.settings.input_background }};
+    color: {{ block.settings.text_color }};
+    font: inherit;
+  }
+
+  .ai-quote__input-{{ ai_gen_id }}:focus {
+    outline: 2px solid {{ block.settings.focus_color }};
+    outline-offset: 2px;
+  }
+
+  .ai-quote__textarea-{{ ai_gen_id }} {
+    min-height: 150px;
+    resize: vertical;
+  }
+
+  .ai-quote__button-{{ ai_gen_id }} {
+    justify-self: start;
+    min-height: 50px;
+    padding: 13px 30px;
+    border: 0;
+    border-radius: {{ block.settings.button_radius }}px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ai-quote__button-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.button_hover_background }};
+  }
+
+  .ai-quote__button-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid {{ block.settings.focus_color }};
+    outline-offset: 3px;
+  }
+
+  .ai-quote__success-{{ ai_gen_id }} {
+    padding: 20px;
+    border: 1px solid {{ block.settings.success_color }};
+    background: {{ block.settings.success_background }};
+    color: {{ block.settings.success_color }};
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .ai-quote__errors-{{ ai_gen_id }} {
+    color: {{ block.settings.error_color }};
+    font-weight: 600;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-quote-{{ ai_gen_id }} {
+      padding-right: 18px;
+      padding-left: 18px;
+    }
+
+    .ai-quote__grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-quote__button-{{ ai_gen_id }} {
+      width: 100%;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-quote-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-quote__inner-{{ ai_gen_id }}">
+    {% if block.settings.heading != blank %}
+      <h2 class="ai-quote__heading-{{ ai_gen_id }}">{{ block.settings.heading | escape }}</h2>
+    {% endif %}
+    {% if block.settings.intro != blank %}
+      <p class="ai-quote__intro-{{ ai_gen_id }}">{{ block.settings.intro | escape }}</p>
+    {% endif %}
+
+    {% form ai_gen_id %}
+      {% if form.posted_successfully? %}
+        <div class="ai-quote__success-{{ ai_gen_id }}" role="status" tabindex="-1">{{ block.settings.success_message | escape }}</div>
+      {% else %}
+        {% if form.errors %}
+          <div class="ai-quote__errors-{{ ai_gen_id }}" role="alert">Please review the highlighted fields and try again.</div>
+        {% endif %}
+        <div class="ai-quote__form-{{ ai_gen_id }}">
+          <div class="ai-quote__grid-{{ ai_gen_id }}">
+            <div class="ai-quote__field-{{ ai_gen_id }}">
+              <label class="ai-quote__label-{{ ai_gen_id }}" for="QuoteName-{{ ai_gen_id }}">Full name</label>
+              <input class="ai-quote__input-{{ ai_gen_id }}" id="QuoteName-{{ ai_gen_id }}" type="text" name="contact[name]" autocomplete="name" required>
+            </div>
+            <div class="ai-quote__field-{{ ai_gen_id }}">
+              <label class="ai-quote__label-{{ ai_gen_id }}" for="QuoteEmail-{{ ai_gen_id }}">Email address</label>
+              <input class="ai-quote__input-{{ ai_gen_id }}" id="QuoteEmail-{{ ai_gen_id }}" type="email" name="contact[email]" autocomplete="email" required>
+            </div>
+            <div class="ai-quote__field-{{ ai_gen_id }}">
+              <label class="ai-quote__label-{{ ai_gen_id }}" for="QuotePhone-{{ ai_gen_id }}">Phone number</label>
+              <input class="ai-quote__input-{{ ai_gen_id }}" id="QuotePhone-{{ ai_gen_id }}" type="tel" name="contact[phone]" autocomplete="tel">
+            </div>
+            <div class="ai-quote__field-{{ ai_gen_id }}">
+              <label class="ai-quote__label-{{ ai_gen_id }}" for="QuoteProduct-{{ ai_gen_id }}">Product/service of interest</label>
+              <input class="ai-quote__input-{{ ai_gen_id }}" id="QuoteProduct-{{ ai_gen_id }}" type="text" name="contact[product_or_service]" required>
+            </div>
+            <div class="ai-quote__field-{{ ai_gen_id }}">
+              <label class="ai-quote__label-{{ ai_gen_id }}" for="QuoteQuantity-{{ ai_gen_id }}">Quantity</label>
+              <input class="ai-quote__input-{{ ai_gen_id }}" id="QuoteQuantity-{{ ai_gen_id }}" type="number" name="contact[quantity]" min="1" inputmode="numeric">
+            </div>
+          </div>
+          <div class="ai-quote__field-{{ ai_gen_id }}">
+            <label class="ai-quote__label-{{ ai_gen_id }}" for="QuoteMessage-{{ ai_gen_id }}">Message/additional details</label>
+            <textarea class="ai-quote__input-{{ ai_gen_id }} ai-quote__textarea-{{ ai_gen_id }}" id="QuoteMessage-{{ ai_gen_id }}" name="contact[body]" required></textarea>
+          </div>
+          <button class="ai-quote__button-{{ ai_gen_id }}" type="submit">{{ block.settings.button_label | escape }}</button>
+        </div>
+      {% endif %}
+    {% endform %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Request a quote",
+  "tag": null,
+  "class": "request-quote-block",
+  "settings": [
+    {"type":"header","content":"Content"},
+    {"type":"text","id":"heading","label":"Heading","default":"Request a quote"},
+    {"type":"textarea","id":"intro","label":"Introductory text","default":"Tell us what you need and our team will get back to you shortly."},
+    {"type":"text","id":"button_label","label":"Button label","default":"Submit request"},
+    {"type":"textarea","id":"success_message","label":"Thank-you message","default":"Thank you for your request. We will be in touch soon."},
+    {"type":"header","content":"Layout"},
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"range","id":"section_padding","label":"Section spacing","min":20,"max":100,"step":5,"unit":"px","default":60},
+    {"type":"header","content":"Colors"},
+    {"type":"color","id":"background_color","label":"Background","default":"#F9F8F6"},
+    {"type":"color","id":"heading_color","label":"Heading","default":"#000000"},
+    {"type":"color","id":"text_color","label":"Text","default":"#000000"},
+    {"type":"color","id":"input_background","label":"Input background","default":"#FFFFFF"},
+    {"type":"color","id":"input_border_color","label":"Input border","default":"#000000"},
+    {"type":"color","id":"button_background","label":"Button","default":"#000000"},
+    {"type":"color","id":"button_text_color","label":"Button text","default":"#FFFFFF"},
+    {"type":"color","id":"button_hover_background","label":"Button hover","default":"#000F9F"},
+    {"type":"color","id":"focus_color","label":"Focus outline","default":"#000F9F"},
+    {"type":"color","id":"success_background","label":"Success background","default":"#EAF4EE"},
+    {"type":"color","id":"success_color","label":"Success text","default":"#1B5E35"},
+    {"type":"color","id":"error_color","label":"Error text","default":"#9B1C1C"},
+    {"type":"header","content":"Style"},
+    {"type":"font_picker","id":"heading_font","label":"Heading font","default":"din_next_n7"},
+    {"type":"range","id":"heading_size","label":"Heading size","min":24,"max":72,"step":4,"unit":"px","default":48},
+    {"type":"range","id":"input_radius","label":"Input radius","min":0,"max":20,"step":1,"unit":"px","default":0},
+    {"type":"range","id":"button_radius","label":"Button radius","min":0,"max":20,"step":1,"unit":"px","default":0}
+  ],
+  "presets": [{"name":"Request a quote"}]
+}
+{% endschema %}{%- comment -%}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: "{% form 'contact', id: 'quote-form-' | append: ai_gen_id %}"
+  to: "{% form ai_gen_id %}"
+  position: 4052..4072
+{%- endcomment -%}

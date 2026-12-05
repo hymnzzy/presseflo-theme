@@ -1,0 +1,31 @@
+{{ "product-accordion.css" | asset_url | stylesheet_tag }}
+<div class="accordion_wrap">
+    {% assign accordions = product.metafields.custom.select_faqs.value %}
+    {% for accordion_item in accordions %}
+        <details class="accordion__row">
+            <summary class="accordion__header">
+                <span class="accordion__title">{{ accordion_item.tab_label }}</span>
+            </summary>
+            <div class="accordion__list">
+                {{ accordion_item.tab_content | metafield_tag }}
+                <div class="accordion__pdf-item">
+                {% for pdf_item in accordion_item.pdf.value %}
+                    {% if pdf_item.title != blank and pdf_item.url != blank %}
+                    <a href="{{ pdf_item.url }}" download class="accordion__pdf-col" target="_blank" rel="noopener noreferrer">
+                        <span class="accordion__pdf-icon">
+                        <img src="https://cdn.shopify.com/s/files/1/0529/8687/1986/files/pdf-icon.png?v=1763648545" alt="">
+                        </span>
+                        <span class="accordion__pdf-title">{{ pdf_item.title }}</span>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+                </div>
+            </div>
+        </details>
+    {% endfor %}
+    {% if section.settings.accordion_text != blank %}
+    <div class="accordion__bottom-text">
+        {{ section.settings.accordion_text }}
+    </div>
+    {% endif %}
+</div>

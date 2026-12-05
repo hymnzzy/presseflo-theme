@@ -1,0 +1,180 @@
+{% if customer %}
+    {% paginate customer.orders by 10 %}
+      
+    <div id="jobs-table"></div>
+    <style>
+        #print-jobs .expand-collapse {
+            cursor: pointer;
+            margin-left: 14px;
+        }
+        #print-jobs .expand-collapse::after {
+            content: "\25BC";
+        }
+        #print-jobs .show .expand-collapse::after {
+            content: "\25B2";
+        }
+        #print-jobs .show .customizations{
+            display: flex!important;
+        }
+    </style>
+    <script>
+        let lineItems = [];
+        let jobFiles = [];
+        let jobStatus = [];
+        {% for order in customer.orders  %}
+            {% for item in order.line_items %}
+                lineItems.push({...{{ item | json }},orderId: {{ order.id | json }}, orderHandle: {{ order.name | handleize | json }},orderName: {{ order.name | json }}, date: {{ order.created_at | date: '%B %d, %Y' | json}}});
+            {% endfor %}
+            {% comment %}jobFiles.push({{ order.metafields.sinalite.jobs_files }});{% endcomment %}
+            jobFiles.push({{ order.metafields.custom.upload_urls }});
+            {% comment %} jobStatus.push({{ order.metafields.sinalite.jobs_status }}); {% endcomment %}
+            jobStatus.push({{ order.metafields.custom.print_status }});
+        {% endfor %}
+        
+        jobFiles = jobFiles.reduce((jF,orderJobs) => {
+            Object.entries(orderJobs).forEach(([k,v]) => jF[k] = v);
+            return jF;
+        },{})
+        {% comment %} jobStatus = jobStatus.flat(); {% endcomment %}
+        
+        jobStatus = jobStatus.reduce((jF,orderJobs) => {
+            Object.entries(orderJobs).forEach(([k,v]) => jF[k] = v);
+            return jF;
+        },{})
+
+        // ---- GROUP + MERGE PROPERTIES BY JOB ----
+        function groupAndMergeByJob(items) {
+            const jobs = {};
+
+            items.forEach(item => {
+                const jobProp = item.properties.find(p => p[0] === "Job");
+
+                const jobId = !!jobProp ? jobProp[1] : item.id;
+
+                if (!jobs[jobId]) {
+                    jobs[jobId] = {
+                        job: jobId,
+                        title: item.title,
+                        properties: {},
+                        price: 0,
+                        date: item.date,
+                        orderId: item.orderId,
+                        orderHandle: item.orderHandle,
+                        orderName: item.orderName,
+                        files: jobFiles[item.id],
+                        {% comment %} status: jobStatus.find(_job => _job.job == "Job: "+jobId)?.data?.sinaStatus??"Pending" {% endcomment %}
+                        status: jobStatus[item.id] ?? "Pending"
+                    };
+                }
+
+                jobs[jobId].price += Number(item.price);
+
+                item.properties.forEach(([key,value]) => {
+                    if( key != "Job" && key != "__packageInfo" && key != "__sinaliteProduct" && key != "__sinaliteData" && key != "__servicesProduct" && key != "__finishingsProduct" )
+                        jobs[jobId].properties[key.replace(/_/g," ").toUpperCase()] = value.toUpperCase();
+                });
+            });
+
+            return Object.values(jobs);
+        }
+
+
+        // ---- RENDER HTML TABLE ----
+        function renderTable(jobGroups) {
+        jobGroups = jobGroups.sort((a,b) => b.orderId - a.orderId);
+        let html = `
+            <table id="print-jobs" border="1" cellspacing="0" cellpadding="6" style="border-collapse: collapse; width: 100%;">
+            <thead>
+                <tr style="background: #f2f2f2;">
+                <th>Order</th>
+                <th>Job Name</th>
+                <th>Order Date</th>
+                <th>Cost</th>
+                <th>Customizations</th>
+                <th>Files</th>
+                <th>Status</th>
+                <th>Invoice</th>
+                </tr>
+            </thead>
+            <tbody>
+        `;
+
+        jobGroups.forEach(group => {
+            html += `
+            <tr>
+                <td>${group.orderName}</td>
+                <td>${group.job}</td>
+                <td>${group.date}</td>
+                <td>$${group.price}</td>
+                <td>
+                    ${group.title}<br>
+                    ${Object.entries(group.properties).length} customizations<span class="expand-collapse"></span>
+                    <div class="customizations" style="display:none;">
+                    <br>${Object.entries(group.properties).map(([k,v]) => `${k}: ${v}`).join("<br>")}
+                    </div>
+                </td>
+                <td>` + (group.status.toUpperCase() === "PENDING" ? 
+                    `<a class="button" target="_blank" href="${group.files}">Upload Files</a>` : 
+                    {% comment %} `<div style="padding:16px 0px;">
+                        ${Object.entries(group.files).map(([k,v]) => (v && v !== null) ? "<a style='display: inline-flex;align-items: center;gap: 4px;' href="+v+" target='_blank'><b>"+k.replace(/_/g," ").toUpperCase()+"</b><img style='max-width: 20px' src='{{ 'file_icon_254f0ee1-bec7-4978-aa7b-054a80849afe.jpg' | file_img_url: '20x' }}' /></a><br />" : "" ).join("")}
+                    </div>` {% endcomment %}`Uploaded`) +
+                `</td>
+                <td>${group.status.toUpperCase()}</td>
+                <td><p><a target='_blank' href='/apps/manager/api/invoice/${group.orderId}'>Download Invoice</a></p></td>
+            </tr>
+            `;
+        });
+
+        html += `
+            </tbody>
+            </table>
+        `;
+
+        return html;
+        }
+
+        // ---- EXECUTE ----
+        const grouped = groupAndMergeByJob(lineItems);
+        const tableHTML = renderTable(grouped);
+
+        // If running in browser:
+        document.getElementById("jobs-table").innerHTML = tableHTML;
+        document.querySelectorAll(".expand-collapse").forEach(ce => {
+            ce.addEventListener("click",function() {
+                ce.parentElement.classList.toggle("show");
+            })
+        })
+    </script>
+    {% if paginate.pages > 1 %}
+  <nav class="pagination" role="navigation" aria-label="Pagination">
+    <ul style="display: flex;gap: 1rem;justify-content: center;">
+      {% if paginate.previous %}
+        <li style="list-style: none;" class="pagination__prev">
+          <a href="{{ paginate.previous.url }}" rel="prev">&laquo; Previous</a>
+        </li>
+      {% endif %}
+
+      {% for part in paginate.parts %}
+        <li style="list-style: none;">
+          {% if part.is_link %}
+            <a href="{{ part.url }}">{{ part.title }}</a>
+          {% elsif part.title == paginate.current_page %}
+            <span class="pagination__current" aria-current="page">{{ part.title }}</span>
+          {% else %}
+            <span class="pagination__deco">{{ part.title }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+
+      {% if paginate.next %}
+        <li style="list-style: none;" class="pagination__next">
+          <a href="{{ paginate.next.url }}" rel="next">Next &raquo;</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+    {% endpaginate %}
+{% else  %}
+<script>location = "/";</script>
+{% endif %}

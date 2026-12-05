@@ -1,0 +1,117 @@
+.accordion_wrap {
+    padding: 40px;
+    margin-top: 20px;
+    background-color: #f1ebeb9e;
+}
+.accordion_wrap .accordion__header {
+    justify-content: space-between;
+    padding: 15px 10px;
+}
+.accordion_wrap .accordion__title::before {
+    transform: rotate(-90deg);
+}
+.accordion_wrap .accordion__title::before,
+.accordion_wrap .accordion__title::after {
+    content: '';
+    height: 2px;
+    width: 20px;
+    display: block;
+    background-color: #666;
+    position: absolute;
+    top: calc(50% - 1px);
+    right: 0;
+    transform-origin: middle middle;
+    transition: all .3s ease-in-out;
+    opacity: 1;
+}
+.accordion_wrap .accordion__row[open] .accordion__title::before {
+    content: unset;
+}
+.accordion_wrap .accordion__row {
+    border-bottom: 1px solid #ccc;
+}
+.accordion_wrap .accordion__list {
+    padding: 0 15px 15px;
+}
+.accordion_wrap .accordion__title {
+    position: relative;
+    display: block;
+    width: 100%;
+    font-size: 24px;
+    text-transform: capitalize;
+    line-height: 1;
+}
+.accordion_wrap .accordion__list p,
+.accordion_wrap .accordion__list li {
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.2;
+ 
+}
+.accordion_wrap .accordion__bottom-text {
+    padding: 20px 0 0 10px;
+    font-size: 16px;
+}
+.accordion_wrap .accordion__pdf-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    grid-row-gap: 10px;
+    margin-top: 10px;
+}
+.accordion_wrap .accordion__pdf-col {
+    display: flex;
+    max-width: calc(50% - 10px);
+    flex: calc(50% - 10px);
+    border: 1px solid #007AC9;
+    padding: 2px;
+}
+.accordion_wrap .accordion__pdf-icon {
+    max-width: 27px;
+    flex: 27px;
+    aspect-ratio: 1.2;
+}
+.accordion_wrap .accordion__pdf-icon img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.accordion_wrap .accordion__pdf-title {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: #007AC9;
+    line-height: 1.2;
+    transition: all .2s ease-in-out;
+}
+.accordion_wrap .accordion__pdf-col:hover .accordion__pdf-title {
+    color: #999999;
+}
+.accordion_wrap .accordion__list ul ,
+.accordion_wrap .accordion__list ol {
+    padding-left: 26px;
+}
+@media screen and (max-width: 767px) {
+    .accordion_wrap {
+        padding: 16px;
+        margin: 0 -16px;
+    }
+    .accordion_wrap .accordion__pdf-item {
+        gap: unset;
+        grid-row-gap: 10px;
+    }
+    .accordion_wrap .accordion__pdf-col {
+        max-width: 100%;
+        flex: 100%;
+    }
+    .accordion_wrap .accordion__title {
+        font-size: 20px;
+    }
+    .accordion_wrap .accordion__title:before, .accordion_wrap .accordion__title:after {
+        width: 16px;
+    }
+    .accordion_wrap .accordion__list ul ,
+    .accordion_wrap .accordion__list ol {
+        padding-left: 16px;
+    }
+}

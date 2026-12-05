@@ -1,0 +1,228 @@
+{%- doc -%}
+  Renders the cart summary totals.
+{%- enddoc -%}
+
+<div class="cart__summary-totals">
+  {% # We need to keep this node in place to allow morphing to work properly # %}
+  <div class="cart__original-total-container cart-primary-typography">
+    {%- if cart.cart_level_discount_applications.size > 0 -%}
+      <span class="cart__summary-item cart__original-total">
+        <span class="cart__original-total-label">{{ 'content.cart_subtotal' | t }}</span>
+        <span class="cart__original-total-value cart-secondary-typography">
+          {{- cart.original_total_price | money -}}
+        </span>
+      </span>
+      <div class="cart__summary-discounts">
+        <ul
+          class="discounts list-unstyled"
+          role="list"
+          aria-label="{{ 'content.discounts' | t }}"
+        >
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <li class="cart__summary-item cart__discount">
+              <span class="cart__discount-label">
+                {{- 'icon-discount.svg' | inline_asset_content -}}
+                {{ discount.title | escape }}
+              </span>
+              <span class="cart__discount-value cart-secondary-typography"
+                >-{{ discount.total_allocated_amount | money -}}
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {% if settings.show_cart_note or settings.show_add_discount_code %}
+    <div class="cart-actions">
+      {% if settings.show_cart_note %}
+        {% render 'cart-note' %}
+      {% endif %}
+      {% if settings.show_add_discount_code %}
+        {% render 'cart-discount', section_id: section.id %}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {%- liquid
+    assign sub_value = 0
+    assign sina_items_price = 0
+    assign google_items_price = 0
+    for item in cart.items
+      if item.properties["__sinaliteProduct"] == "true"
+        for cost in item.properties["__finalPrice"]
+          assign this_cost = cost.value | times: 100 | times: item.quantity
+          assign sina_items_price = sina_items_price | plus: this_cost
+        endfor
+        assign sub_value = sub_value | plus: item.final_line_price
+      elsif item.properties["__googleProduct"] == "true"
+        for cost in item.properties["__finalPrice"]
+          assign this_cost = cost.value | times: 100 | times: item.quantity
+          assign google_items_price = google_items_price | plus: this_cost
+        endfor
+        assign sub_value = sub_value | plus: item.final_line_price
+      endif
+    endfor
+    if settings.currency_code_enabled_cart_total
+      assign total_price = cart.total_price | minus: sub_value | plus: sina_items_price | plus: google_items_price | money_with_currency
+    else
+      assign total_price = cart.total_price | minus: sub_value | plus: sina_items_price | plus: google_items_price | money
+    endif
+  -%}
+
+  <div class="cart__total-container">
+    <span
+      class="cart__summary-item cart__total"
+      role="status"
+    >
+      <span class="cart__total-label cart-primary-typography">{{ 'content.cart_estimated_total' | t }}</span>
+      <text-component
+        ref="cartTotal"
+        value="{{ total_price | strip_html }}"
+        class="cart__total-value cart-secondary-typography"
+        {% comment %} Used by payment_terms web component {% endcomment %}
+        data-cart-subtotal
+      >
+        {{ total_price }}
+      </text-component>
+    </span>
+    {% if settings.show_installments %}
+      <span class="cart__summary-item cart__installments">
+        {% form 'cart', cart %}
+          {{ form | payment_terms }}
+        {% endform %}
+      </span>
+    {% endif %}
+    <div class="cart__summary-item tax-note cart-primary-typography">
+      {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
+    </div>
+  </div>
+</div>
+
+{% if customer %}
+<div class="cart__ctas">
+  <button
+    type="button"
+    id="checkout"
+    class="cart__checkout-button button"
+    name="checkout"
+    {% if cart == empty %}
+      disabled
+    {% endif %}
+    form="cart-form"
+  >
+    <span>{{ 'content.checkout' | t }}</span>
+    <div class="loading__spinner">
+      <svg xmlns="http://www.w3.org/2000/svg" class="spinner" viewBox="0 0 66 66"><circle stroke-width="6" cx="33" cy="33" r="30" fill="none" class="path"></circle></svg>
+    </div>
+  </button>
+
+  {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}
+    <div class="additional-checkout-buttons additional-checkout-buttons--vertical">
+      {{ content_for_additional_checkout_buttons }}
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<script>
+  const checkoutButton = document.querySelector("#checkout");
+  checkoutButton.removeAttribute("disabled");
+  checkoutButton.classList.remove("loading");
+  checkoutButton.addEventListener("click", function () {
+    checkoutButton.setAttribute("disabled", "disabled");
+    checkoutButton.classList.add("loading");
+    fetch("/cart.json")
+      .then(d => d.json())
+      .then(cart => {
+          let form = document.createElement("form");
+          form.method = "POST";
+          form.action = "/apps/manager/create-draft-order-from-cart";
+          [
+              { name: "cartId", value: cart.token },
+              { name: "customerId", value: {% if customer %}"gid://shopify/Customer/{{ customer.id }}"{% else %}null{% endif %} }
+          ].forEach(({ name, value }) => {
+              const input = document.createElement("input");
+              input.type = "hidden";
+              input.name = name;
+              input.value = value;
+              form.appendChild(input);
+          });
+
+          document.body.appendChild(form);
+          form.submit();
+      }).catch(() => {
+        checkoutButton.removeAttribute("disabled");
+        checkoutButton.classList.remove("loading");
+      });
+  });
+</script>
+
+{% stylesheet %}
+  .cart-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    border-block: 1px solid var(--color-border);
+    padding-block: var(--padding-sm);
+    margin-block-start: var(--margin-3xs);
+  }
+
+  .cart__summary-totals:not(:has(.cart-actions)) {
+    margin-block-start: var(--margin-3xs);
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--margin-xl);
+  }
+
+  .cart__installments {
+    color: var(--color-foreground);
+  }
+  #checkout .loading__spinner {
+    display: inline-flex;
+    position: absolute;
+    z-index: 1;
+    width: 1.8rem;
+    place-self: center;
+  }
+  #checkout .loading__spinner .spinner {
+    animation: rotator 1.4s linear infinite;
+  }
+  #checkout .loading__spinner .path {
+    stroke-dasharray: 280;
+    stroke-dashoffset: 0;
+    transform-origin: center;
+    stroke: #fff;
+    animation: dash 1.4s ease-in-out infinite;
+  }
+  #checkout:not(.loading) .loading__spinner {
+    display: none;
+  }
+  #checkout.loading span {
+    display: none;
+  }
+  #checkout:not(.loading) .loading__spinner {
+    display: none;
+  }
+  @keyframes rotator {
+    0% {
+      transform: rotate(0);
+    }
+    100% {
+      transform: rotate(270deg);
+    }
+  }
+  @keyframes dash {
+    0% {
+      stroke-dashoffset: 280;
+    }
+    50% {
+      stroke-dashoffset: 75;
+      transform: rotate(135deg);
+    }
+    100% {
+      stroke-dashoffset: 280;
+      transform: rotate(450deg);
+    }
+  }
+{% endstylesheet %}

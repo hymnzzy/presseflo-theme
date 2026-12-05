@@ -1,0 +1,35 @@
+{%- layout none -%}
+{%- assign sinalite_data = product.metafields.sinalite.product.value -%}
+{%- assign product_options = sinalite_data.options.value -%}
+{%- assign custom_services = product.metafields.additional.servicings.value -%}
+{%- assign custom_finishings = product.metafields.additional.finishings.value -%}
+{
+    "category": {{ sinalite_data.category | json }},
+    "name": {{ sinalite_data.name | json }},
+    "variant": {{ product.selected_or_first_available_variant.id | json }},
+    "options": [{% for product_option in product_options %}
+        {{ product_option | json }}{% unless forloop.last %},{% endunless %}
+    {% endfor %}],
+    "product_id": "{{ sinalite_data.product_id }}",
+    "sku": {{ sinalite_data.sku | json }},
+    "services": [{% for service in custom_services %}
+        {
+            "name": {{ service.name | json }},
+            "options": [
+                {% for service_option in service.options.value %}
+                    {{ service_option | json }}{% unless forloop.last %},{% endunless %}
+                {% endfor %}
+            ]
+        }{% unless forloop.last %},{% endunless %}
+    {% endfor %}],
+    "finishings": [{% for finishing in custom_finishings %}
+        {
+            "name": {{ finishing.name | json }},
+            "options": [
+                {% for finishing_option in finishing.options.value %}
+                    {{ finishing_option | json }}{% unless forloop.last %},{% endunless %}
+                {% endfor %}
+            ]
+        }{% unless forloop.last %},{% endunless %}
+    {% endfor %}]
+}

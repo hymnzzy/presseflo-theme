@@ -1,0 +1,265 @@
+{% if customer or product.template_suffix == "yearbook" %}
+{% assign sinalite_data = product.metafields.sinalite.product.value %}
+{% assign product_options = sinalite_data.options.value %}
+{% assign product_category = sinalite_data.category.value %}
+{% assign custom_services = product.metafields.additional.servicings.value %}
+{% assign custom_finishings = product.metafields.additional.finishings.value %}
+
+<form name="services" style="display: none;" id="services"></form>
+<form name="finishings" style="display: none;" id="finishings"></form>
+<form name="sina-options" data-category="{{ product_category | default: 'In House' }}" id="sina-options" data-product="{{ product.id }}" data-variant="{{ product.selected_or_first_available_variant.id }}" data-sina-product="{{ sinalite_data.product_id }}" data-customer="{{ customer.id }}">
+{% if product_category == null %}
+  {% assign options = product.options_with_values %}
+  {% for option in options %}
+  {% assign nameid = option.name %}
+  {% if nameid == "Quantity" %}{% assign nameid = "Qty" %}{% endif %}
+  <div class="sina-option-holder">
+    <label class="form__label" for="{{ nameid | downcase }}">{{ option.name }}</label>
+    <div class="variant-option__select-wrapper">
+      <select data-basics data-inhouse="option{{ forloop.index }}" required class="variant-option__select" id="{{ nameid | downcase }}" name="{{ nameid | downcase }}">
+        {% for value in option.values %}
+        <option {% if forloop.first %}selected{% endif %} value="{{ value }}">
+          {{ value }}
+        </option>
+        {% endfor %}
+      </select>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        class="icon icon-caret"
+        viewBox="0 0 10 6"
+      >
+        {%- render 'icon', icon: 'caret' -%}
+      </svg>
+    </div>
+  </div>
+  {% endfor %}
+  <script>const __variants = {{ product.variants | json }}</script>
+{% endif %}
+{%  for product_option in product_options %}
+  <div class="sina-option-holder">
+    {% assign labelCaps = product_option.label | upcase %}
+    <label class="form__label" for="{{ product_option.name | replace: " ","_" }}">{{ product_option.label | upcase }}</label>
+    {% if labelCaps == "SIZEx" or labelCaps == "QTYx" %}
+      <label class="form_label small" for="custom-{{ product_option.name | replace: " ","_" }}">
+        &nbsp;&nbsp;(Custom?<input type="checkbox" id="custom-{{ product_option.name | replace: " ","_" }}" name="custom-{{ product_option.name | replace: " ","_" }}" />)
+      </label>
+    {% endif %}
+    {% if product_option.html_type == "input" %}
+      <input
+        data-basics
+        required
+        class="color-scheme-3 variant-option__select-wrapper contact-form__input"
+        id="{{ product_option.name }}"
+        name="{{ product_option.name | replace: " ","_" }}"
+        {% if product_option.name == "width" or product_option.name == "length" or product_option.name == "diameter" %}type=number step=any{% endif %}
+      />
+    {% else %}
+      {% if labelCaps == "SIZEx" %}
+        <div class="customSizeHolder" style="display: none;justify-content: center;align-items: center;">
+          <input type="number" name="customWidth" step="0.25" required form="custom" placeholder="Width" data-custom class="color-scheme-3 variant-option__select-wrapper contact-form__input" />
+          <span>&nbsp;x&nbsp;</span>
+          <input type="number" name="customHeight" step="0.25" required form="custom" placeholder="Height" data-custom class="color-scheme-3 variant-option__select-wrapper contact-form__input" />
+        </div>
+      {% endif %}
+      {% if labelCaps == "QTYx" %}
+        <input type="number" name="customQty" required form="custom" placeholder="Quantity" data-custom class="color-scheme-3 variant-option__select-wrapper contact-form__input" style="display:none;"/>
+      {% endif %}
+      <div class="variant-option__select-wrapper">
+        <select data-basics required class="variant-option__select" id="{{ product_option.name }}" name="{{ product_option.name | replace: " ","_" }}">
+          {% if product_option.html_type == "radio" %}
+          <option value selected disabled>PLEASE SELECT</option>
+          {% endif %}
+          {% for input_option in product_option.options %}
+          {% assign locale_label = request.locale.iso_code | append: "_label" %}
+          {% assign display_label = input_option[locale_label] | default: input_option.option_val %}
+          {% unless input_option.disabled == true %}
+            <option
+            {% if input_option.default == true or forloop.first %}selected{% endif %}
+            id="{{ product_option.name }}_{{ input_option.option_val }}"
+            data-sinavalue="{{ input_option.option_id }}"
+            value="{{ display_label }}"
+          >
+            {{ display_label | upcase }}
+          </option>
+          {% endunless %}
+          {% endfor %}
+        </select>
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="icon icon-caret"
+          viewBox="0 0 10 6"
+        >
+          {%- render 'icon', icon: 'caret' -%}
+        </svg>
+      </div>
+    {% endif %}
+    <span class="error" data-error></span>
+  </div>
+{% endfor %}
+{% for service in custom_services %}
+  <div class="sina-option-holder">
+    <label class="form__label" for="{{ service.name }}">{{ service.name | upcase }}</label>
+    <div class="variant-option__select-wrapper">
+      <select form="null" data-customizations="services" required class="variant-option__select" id="{{ service.name }}" name="Service: {{ service.name | escape }}">
+        {% for service_option in service.options.value %}
+        <option {% if forloop.first %}selected{% endif %} data="{{ service_option | json | base64_encode }}" value="{{ service_option.name | escape }}">
+          {{ service_option.name | upcase }}
+        </option>
+        {% endfor %}
+      </select>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        class="icon icon-caret"
+        viewBox="0 0 10 6"
+      >
+        {%- render 'icon', icon: 'caret' -%}
+      </svg>
+    </div>
+    <addon-cost class="form__label" name="Service: {{ service.name }}"></addon-cost>
+  </div>
+{% endfor %}
+{% for finishing in custom_finishings %}
+  <div class="sina-option-holder">
+    <label class="form__label" for="{{ finishing.name }}">{{ finishing.name | upcase }}</label>
+    <div class="variant-option__select-wrapper">
+      <select form="null" data-customizations="finishings" required class="variant-option__select" id="{{ finishing.name }}" name="Finishing: {{ finishing.name | escape }}">
+        {% for finishing_option in finishing.options.value %}
+        <option {% if forloop.first %}selected{% endif %} data="{{ finishing_option | json | base64_encode }}" value="{{ finishing_option.name | escape }}">
+          {{ finishing_option.name | upcase }}
+        </option>
+        {% endfor %}
+      </select>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        class="icon icon-caret"
+        viewBox="0 0 10 6"
+      >
+        {%- render 'icon', icon: 'caret' -%}
+      </svg>
+    </div>
+    <addon-cost class="form__label" name="Finishing: {{ finishing.name }}"></addon-cost>
+  </div>
+{% endfor %}
+{% capture hide_for_yearbook %}{% if product.template_suffix == "yearbook" %} style="display:none!important;"{% endif %}{% endcapture %}
+  <div class="sina-option-holder" {{ hide_for_yearbook }}>
+    <label for="job-name">{{ "Job Name" | upcase }}</label>
+    <input required data-pattern="^[A-Za-z0-9_-]+$" form="null" class="color-scheme-3 variant-option__select-wrapper contact-form__input" name="job-name" id="job-name" />
+  </div>
+  <div class="sina-option-holder">
+    <product-price class="text-block  text-left h3 spacing-style" data-product-id="{{ product.id }}"
+      style="--color: var(--color-foreground);--padding-block-start: 0px;--padding-block-end: 0px;--padding-inline-start: 0px;--padding-inline-end: 0px;--width: fit-content;">
+      <div ref="priceContainer">
+        <span class="price">${{ product.first_available_variant.price | money_without_currency }}</span>
+      </div>  
+    </product-price>
+    <div class="shipping-estimate" {{ hide_for_yearbook }}>
+      estimated shipping cost to
+      <input id="zips" value="{{ customer.default_address.zip }}" style="width: 90px;text-align: center;border: 0px solid;border-bottom-width: 1px!important;" />
+      $<span data-ship-cost></span>
+    </div>
+  </div>
+  <div class="sina-option-holder" {{ hide_for_yearbook }}>
+    <button class="button" type="button" id="add-to-cart">
+      <span class="svg-wrapper add-to-cart-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M16.608 9.421V6.906H3.392v8.016c0 .567.224 1.112.624 1.513.4.402.941.627 1.506.627H8.63M8.818 3h2.333c.618 0 1.212.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.344c0-.622.246-1.218.683-1.658A2.33 2.33 0 0 1 8.82 3"></path>
+          <path stroke="currentColor" stroke-linecap="round" stroke-width="var(--icon-stroke-width)" d="M14.608 12.563v5m2.5-2.5h-5"></path>
+        </svg>
+      </span>
+      <span>Add job to cart</span>
+      <div class="loading__spinner">
+        <svg xmlns="http://www.w3.org/2000/svg" class="spinner" viewBox="0 0 66 66"><circle stroke-width="6" cx="33" cy="33" r="30" fill="none" class="path"></circle></svg>
+      </div>
+      <added>Added to cart</added>
+    </button>
+  </div>
+</form>
+<style>
+  #sina-options {
+    min-width: 400px;
+  }
+  #sina-options .sina-option-holder+.sina-option-holder {
+    margin-top: 1rem;
+  }
+  #sina-options input {
+    outline: 0;
+  }
+  #sina-options .sina-option-holder:has([data-basics][form="null"]){
+    display: none;      
+  }
+  #sina-options #add-to-cart {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #sina-options .loading__spinner {
+    display: inline-block;
+    position: absolute;
+    z-index: 1;
+    width: 1.8rem;
+  }
+  #sina-options .loading__spinner .spinner {
+    animation: rotator 1.4s linear infinite;
+  }
+  #sina-options .loading__spinner .path {
+    stroke-dasharray: 280;
+    stroke-dashoffset: 0;
+    transform-origin: center;
+    stroke: #fff;
+    animation: dash 1.4s ease-in-out infinite;
+  }
+  #sina-options #add-to-cart:not(.loading,.added) :is(.loading__spinner,added) {
+    display: none;
+  }
+  #sina-options #add-to-cart:is(.loading) :is(span,added) {
+    visibility: hidden;
+  }
+  #sina-options #add-to-cart:is(.added) :is(.loading__spinner,span) {
+    display: none;
+  }
+  #sina-options #add-to-cart:is(.added) added {
+    display: block;
+  }
+  span.error[data-error]:before{
+    content:attr(data-error);
+    color: red;
+    font-size: 12px;
+  }
+  @keyframes rotator {
+    0% {
+      transform: rotate(0);
+    }
+    100% {
+      transform: rotate(270deg);
+    }
+  }
+  @keyframes dash {
+    0% {
+      stroke-dashoffset: 280;
+    }
+    50% {
+      stroke-dashoffset: 75;
+      transform: rotate(135deg);
+    }
+    100% {
+      stroke-dashoffset: 280;
+      transform: rotate(450deg);
+    }
+  }
+</style>
+{{ 'services-and-finishings-cost-calculation.js' | asset_url | script_tag }}
+<script>
+  {{ product.metafields.sinalite.options_logic }}
+</script>
+{% else %}
+  <p>To see product options and add to cart, please sign in.</p>
+  <a href="{{ routes.account_url }}" class="button" type="button" id="login">  
+    <span>Login to Account</span>    
+  </a>
+{% endif %}

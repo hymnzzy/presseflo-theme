@@ -1,0 +1,185 @@
+{% if customer %}
+<template id="google-options-holder">
+<div class="product-option-holder">
+    <label class="form__label" ></label>
+    <div class="variant-option__select-wrapper">
+        <select data-basics required class="variant-option__select"></select>
+        <svg aria-hidden="true" focusable="false" class="icon icon-caret" viewBox="0 0 10 6">
+            {%- render 'icon', icon: 'caret' -%}
+        </svg>
+    </div>
+    <span class="error" data-error></span>
+</div>
+</template>
+
+{% assign google_product = product.metafields.google.product %}
+{% assign custom_services = product.metafields.additional.servicings.value %}
+{% assign custom_finishings = product.metafields.additional.finishings.value %}
+
+<form name="services" style="display: none;" id="services"></form>
+<form name="finishings" style="display: none;" id="finishings"></form>
+<form name="google-sheet-options" data-category="{{ product_category | default: 'In House' }}" id="google-sheet-options" data-product="{{ product.id }}" data-variant="{{ product.selected_or_first_available_variant.id }}" data-sina-product="{{ sinalite_data.product_id }}" data-customer="{{ customer.id }}">
+{% for service in custom_services %}
+  <div class="product-option-holder">
+    <label class="form__label" for="{{ service.name }}">{{ service.name | upcase }}</label>
+    <div class="variant-option__select-wrapper">
+      <select data-customizations="services" required class="variant-option__select" id="{{ service.name }}" name="Service: {{ service.name | escape }}">
+        {% for service_option in service.options.value %}
+        <option {% if forloop.first %}selected{% endif %} data="{{ service_option | json | base64_encode }}" value="{{ service_option.name | escape }}">
+          {{ service_option.name | upcase }}
+        </option>
+        {% endfor %}
+      </select>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        class="icon icon-caret"
+        viewBox="0 0 10 6"
+      >
+        {%- render 'icon', icon: 'caret' -%}
+      </svg>
+    </div>
+    <addon-cost class="form__label" name="Service: {{ service.name }}"></addon-cost>
+  </div>
+{% endfor %}
+{% for finishing in custom_finishings %}
+  <div class="product-option-holder">
+    <label class="form__label" for="{{ finishing.name }}">{{ finishing.name | upcase }}</label>
+    <div class="variant-option__select-wrapper">
+      <select data-customizations="finishings" required class="variant-option__select" id="{{ finishing.name }}" name="Finishing: {{ finishing.name | escape }}">
+        {% for finishing_option in finishing.options.value %}
+        <option {% if forloop.first %}selected{% endif %} data="{{ finishing_option | json | base64_encode }}" value="{{ finishing_option.name | escape }}">
+          {{ finishing_option.name | upcase }}
+        </option>
+        {% endfor %}
+      </select>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        class="icon icon-caret"
+        viewBox="0 0 10 6"
+      >
+        {%- render 'icon', icon: 'caret' -%}
+      </svg>
+    </div>
+    <addon-cost class="form__label" name="Finishing: {{ finishing.name }}"></addon-cost>
+  </div>
+{% endfor %}
+  <div class="product-option-holder">
+    <label for="job-name">{{ "Job Name" | upcase }}</label>
+    <input required pattern="^[A-Za-z_-]+$" class="color-scheme-3 variant-option__select-wrapper contact-form__input" name="job-name" id="job-name" />
+  </div>
+  <div class="product-option-holder">
+    <product-price class="text-block  text-left h3 spacing-style" data-product-id="{{ product.id }}"
+      style="--color: var(--color-foreground);--padding-block-start: 0px;--padding-block-end: 0px;--padding-inline-start: 0px;--padding-inline-end: 0px;--width: fit-content;">
+      <div ref="priceContainer">
+        <span class="price">${{ product.first_available_variant.price | money_without_currency }}</span>
+      </div>  
+    </product-price>
+    <div class="shipping-estimate">
+      estimated shipping cost to
+      <input id="zips" value="{{ customer.default_address.zip }}" style="width: 90px;text-align: center;border: 0px solid;border-bottom-width: 1px!important;" />
+      $<span data-ship-cost></span>
+    </div>
+  </div>
+  <div class="product-option-holder">
+    <button class="button" type="button" id="add-to-cart">
+      <span class="svg-wrapper add-to-cart-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M16.608 9.421V6.906H3.392v8.016c0 .567.224 1.112.624 1.513.4.402.941.627 1.506.627H8.63M8.818 3h2.333c.618 0 1.212.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.344c0-.622.246-1.218.683-1.658A2.33 2.33 0 0 1 8.82 3"></path>
+          <path stroke="currentColor" stroke-linecap="round" stroke-width="var(--icon-stroke-width)" d="M14.608 12.563v5m2.5-2.5h-5"></path>
+        </svg>
+      </span>
+      <span>Add job to cart</span>
+      <div class="loading__spinner">
+        <svg xmlns="http://www.w3.org/2000/svg" class="spinner" viewBox="0 0 66 66"><circle stroke-width="6" cx="33" cy="33" r="30" fill="none" class="path"></circle></svg>
+      </div>
+      <added>Added to cart</added>
+    </button>
+  </div>
+</form>
+
+<style>
+  #google-sheet-options {
+    min-width: 400px;
+  }
+  #google-sheet-options .product-option-holder+.product-option-holder {
+    margin-top: 1rem;
+  }
+  #google-sheet-options input {
+    outline: 0;
+  }
+  #google-sheet-options .product-option-holder:has([data-basics][form="null"]){
+    display: none;      
+  }
+  #google-sheet-options #add-to-cart {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #google-sheet-options .loading__spinner {
+    display: inline-block;
+    position: absolute;
+    z-index: 1;
+    width: 1.8rem;
+  }
+  #google-sheet-options .loading__spinner .spinner {
+    animation: rotator 1.4s linear infinite;
+  }
+  #google-sheet-options .loading__spinner .path {
+    stroke-dasharray: 280;
+    stroke-dashoffset: 0;
+    transform-origin: center;
+    stroke: #fff;
+    animation: dash 1.4s ease-in-out infinite;
+  }
+  #google-sheet-options #add-to-cart:not(.loading,.added) :is(.loading__spinner,added) {
+    display: none;
+  }
+  #google-sheet-options #add-to-cart:is(.loading) :is(span,added) {
+    visibility: hidden;
+  }
+  #google-sheet-options #add-to-cart:is(.added) :is(.loading__spinner,span) {
+    display: none;
+  }
+  #google-sheet-options #add-to-cart:is(.added) added {
+    display: block;
+  }
+  span.error[data-error]:before{
+    content:attr(data-error);
+    color: red;
+    font-size: 12px;
+  }
+  @keyframes rotator {
+    0% {
+      transform: rotate(0);
+    }
+    100% {
+      transform: rotate(270deg);
+    }
+  }
+  @keyframes dash {
+    0% {
+      stroke-dashoffset: 280;
+    }
+    50% {
+      stroke-dashoffset: 75;
+      transform: rotate(135deg);
+    }
+    100% {
+      stroke-dashoffset: 280;
+      transform: rotate(450deg);
+    }
+  }
+</style>
+
+{{ 'google-product-functions.js' | asset_url | script_tag }}
+<script>(() => googleProductInit("{{ google_product }}","{{ settings.google_sheet_app_version }}"))();</script>
+{% else %}
+  <p>To see product options and add to cart, please sign in.</p>
+  <a href="{{ routes.account_url }}" class="button" type="button" id="login">  
+    <span>Login to Account</span>    
+  </a>
+{% endif %}

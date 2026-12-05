@@ -1,0 +1,52 @@
+<div class="product-quote-inner-item">
+    <div class="product-quote-inner--desc">
+        {% if block.settings.title %}
+            <h3 class="product-quote-inner--title">
+            {{ block.settings.title }}
+            </h3>
+        {% endif %}
+        {% if block.settings.description != blank %}
+            <p class="product-quote-inner-text">
+            {{ block.settings.description }}
+            </p>
+        {% endif %}
+    </div>
+    {% if block.settings.btn_link != blank %}
+        <a href="{{ block.settings.btn_link }}" target="_blank" class="product-quote-inner-btn">{{ block.settings.btn_text }}</a>
+    {% endif %}
+</div>
+{% schema %}
+    {
+    "name": "Product Quotation Item",
+    "settings": [
+        {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "Need Help With Your Project?"
+      },
+      {
+        "type": "textarea",
+        "id": "description",
+        "label": "Description",
+        "default": "Schedule a consultation with one of our expert sales representatives."
+      },
+      {
+        "type": "text",
+        "id": "btn_text",
+        "label": "Button Text",
+        "default": "Request a Quote"
+      },
+      {
+        "type": "url",
+        "id": "btn_link",
+        "label": "Button Link"
+      }
+    ],
+    "presets": [
+        {
+        "name": "Product Quotation Item",
+        }
+    ]
+    }
+{% endschema %}

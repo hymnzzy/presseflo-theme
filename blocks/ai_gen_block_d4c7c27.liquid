@@ -1,0 +1,93 @@
+{% doc %}
+  @prompt
+    Create a "Request a Quote" block using a standard Shopify contact form type. Include the following fields: Company Name (text), Email (email), Project Name (text), Open Size (text), Closed Size (text), Paper Type (text), Printing Options (dropdown with options: 4/4, 4/0, PMS), Quantity 1 (text), Quantity 2 (text), Quantity 3 (text), Quantity 4 (text), Quantity 5 (text), and Special Finishing (text, with placeholder example: Lamination, folding, etc.). Style it cleanly and professionally.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-quote-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 40px;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    border: 1px solid {{ block.settings.border_color }};
+    box-sizing: border-box;
+  }
+
+  .ai-quote-{{ ai_gen_id }}__inner { max-width: 900px; margin: 0 auto; }
+  .ai-quote-{{ ai_gen_id }}__title { margin: 0 0 10px; font-size: 32px; line-height: 1.15; color: {{ block.settings.heading_color }}; }
+  .ai-quote-{{ ai_gen_id }}__intro { margin: 0 0 28px; line-height: 1.5; }
+  .ai-quote-{{ ai_gen_id }}__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .ai-quote-{{ ai_gen_id }}__field { display: flex; flex-direction: column; gap: 7px; }
+  .ai-quote-{{ ai_gen_id }}__field--wide { grid-column: 1 / -1; }
+  .ai-quote-{{ ai_gen_id }}__label { font-size: 14px; font-weight: 600; }
+  .ai-quote-{{ ai_gen_id }}__input, .ai-quote-{{ ai_gen_id }}__select {
+    width: 100%; min-height: 48px; padding: 12px 14px; box-sizing: border-box;
+    border: 1px solid {{ block.settings.input_border_color }}; border-radius: {{ block.settings.input_radius }}px;
+    background: {{ block.settings.input_background }}; color: {{ block.settings.text_color }}; font: inherit;
+  }
+  .ai-quote-{{ ai_gen_id }}__input:focus, .ai-quote-{{ ai_gen_id }}__select:focus { outline: 2px solid {{ block.settings.focus_color }}; outline-offset: 2px; }
+  .ai-quote-{{ ai_gen_id }}__actions { margin-top: 28px; }
+  .ai-quote-{{ ai_gen_id }}__button { min-height: 48px; padding: 12px 28px; border: 0; border-radius: {{ block.settings.button_radius }}px; background: {{ block.settings.button_color }}; color: {{ block.settings.button_text_color }}; font: inherit; font-weight: 600; cursor: pointer; }
+  .ai-quote-{{ ai_gen_id }}__button:hover { opacity: .86; }
+  .ai-quote-{{ ai_gen_id }}__message { margin: 0 0 20px; padding: 12px 14px; border: 1px solid {{ block.settings.border_color }}; }
+  @media screen and (max-width: 749px) {
+    .ai-quote-{{ ai_gen_id }} { width: 100%; padding: 28px 20px; }
+    .ai-quote-{{ ai_gen_id }}__grid { grid-template-columns: 1fr; }
+    .ai-quote-{{ ai_gen_id }}__field--wide { grid-column: auto; }
+  }
+{% endstyle %}
+
+<div class="ai-quote-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-quote-{{ ai_gen_id }}__inner">
+    {% if block.settings.heading != blank %}<h2 class="ai-quote-{{ ai_gen_id }}__title">{{ block.settings.heading | escape }}</h2>{% endif %}
+    {% if block.settings.intro != blank %}<p class="ai-quote-{{ ai_gen_id }}__intro">{{ block.settings.intro | escape }}</p>{% endif %}
+
+    {% form 'contact' %}
+      {% if form.posted_successfully? %}<p class="ai-quote-{{ ai_gen_id }}__message" role="status">{{ block.settings.success_message | escape }}</p>{% endif %}
+      {{ form.errors | default_errors }}
+      <div class="ai-quote-{{ ai_gen_id }}__grid">
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteCompany-{{ ai_gen_id }}">Company Name</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteCompany-{{ ai_gen_id }}" type="text" name="contact[Company Name]" required></div>
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteEmail-{{ ai_gen_id }}">Email</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteEmail-{{ ai_gen_id }}" type="email" name="contact[email]" autocomplete="email" required></div>
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteProject-{{ ai_gen_id }}">Project Name</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteProject-{{ ai_gen_id }}" type="text" name="contact[Project Name]"></div>
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuotePaper-{{ ai_gen_id }}">Paper Type</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuotePaper-{{ ai_gen_id }}" type="text" name="contact[Paper Type]"></div>
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteOpen-{{ ai_gen_id }}">Open Size</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteOpen-{{ ai_gen_id }}" type="text" name="contact[Open Size]"></div>
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteClosed-{{ ai_gen_id }}">Closed Size</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteClosed-{{ ai_gen_id }}" type="text" name="contact[Closed Size]"></div>
+        <div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuotePrinting-{{ ai_gen_id }}">Printing Options</label><select class="ai-quote-{{ ai_gen_id }}__select" id="QuotePrinting-{{ ai_gen_id }}" name="contact[Printing Options]"><option value="4/4">4/4</option><option value="4/0">4/0</option><option value="PMS">PMS</option></select></div>
+        {% for i in (1..5) %}<div class="ai-quote-{{ ai_gen_id }}__field"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteQuantity{{ i }}-{{ ai_gen_id }}">Quantity {{ i }}</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteQuantity{{ i }}-{{ ai_gen_id }}" type="text" name="contact[Quantity {{ i }}]"></div>{% endfor %}
+        <div class="ai-quote-{{ ai_gen_id }}__field ai-quote-{{ ai_gen_id }}__field--wide"><label class="ai-quote-{{ ai_gen_id }}__label" for="QuoteFinishing-{{ ai_gen_id }}">Special Finishing</label><input class="ai-quote-{{ ai_gen_id }}__input" id="QuoteFinishing-{{ ai_gen_id }}" type="text" name="contact[Special Finishing]" placeholder="Lamination, folding, etc."></div>
+      </div>
+      <div class="ai-quote-{{ ai_gen_id }}__actions"><button class="ai-quote-{{ ai_gen_id }}__button" type="submit">{{ block.settings.button_label | escape }}</button></div>
+    {% endform %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Request a quote",
+  "settings": [
+    {"type":"text","id":"heading","label":"Heading","default":"Request a quote"},
+    {"type":"textarea","id":"intro","label":"Intro","default":"Tell us about your project and we will prepare a custom quote."},
+    {"type":"text","id":"button_label","label":"Button label","default":"Submit request"},
+    {"type":"text","id":"success_message","label":"Success message","default":"Thanks! Your quote request has been sent."},
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},
+    {"type":"color","id":"background_color","label":"Background","default":"#f9f8f6"},
+    {"type":"color","id":"heading_color","label":"Heading","default":"#000000"},
+    {"type":"color","id":"text_color","label":"Text","default":"#000000"},
+    {"type":"color","id":"border_color","label":"Border","default":"#d6d4d3"},
+    {"type":"color","id":"input_background","label":"Input background","default":"#ffffff"},
+    {"type":"color","id":"input_border_color","label":"Input border","default":"#000000"},
+    {"type":"color","id":"focus_color","label":"Focus outline","default":"#000f9f"},
+    {"type":"color","id":"button_color","label":"Button","default":"#000000"},
+    {"type":"color","id":"button_text_color","label":"Button text","default":"#ffffff"},
+    {"type":"range","id":"input_radius","label":"Input radius","min":0,"max":20,"step":1,"unit":"px","default":0},
+    {"type":"range","id":"button_radius","label":"Button radius","min":0,"max":20,"step":1,"unit":"px","default":0}
+  ],
+  "presets": [{"name":"Request a quote"}],
+  "tag": null,
+  "class": "request-a-quote-block"
+}
+{% endschema %}

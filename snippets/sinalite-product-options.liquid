@@ -4,6 +4,8 @@
 {% assign product_category = sinalite_data.category.value %}
 {% assign custom_services = product.metafields.additional.servicings.value %}
 {% assign custom_finishings = product.metafields.additional.finishings.value %}
+{% assign allow_custom_sizes = product.metafields.sinalite.custom_sizes.value %}
+{% assign allow_custom_quantity = product.metafields.sinalite.custom_quantity.value %}
 
 <form name="services" style="display: none;" id="services"></form>
 <form name="finishings" style="display: none;" id="finishings"></form>
@@ -40,7 +42,10 @@
   <div class="sina-option-holder">
     {% assign labelCaps = product_option.label | upcase %}
     <label class="form__label" for="{{ product_option.name | replace: " ","_" }}">{{ product_option.label | upcase }}</label>
-    {% if labelCaps == "SIZEx" or labelCaps == "QTYx" %}
+    {% assign show_custom_checkbox = false %}
+    {% if labelCaps == "SIZE" and allow_custom_sizes %}{% assign show_custom_checkbox = true %}{% endif %}
+    {% if labelCaps == "QTY" and allow_custom_quantity %}{% assign show_custom_checkbox = true %}{% endif %}
+    {% if show_custom_checkbox %}
       <label class="form_label small" for="custom-{{ product_option.name | replace: " ","_" }}">
         &nbsp;&nbsp;(Custom?<input type="checkbox" id="custom-{{ product_option.name | replace: " ","_" }}" name="custom-{{ product_option.name | replace: " ","_" }}" />)
       </label>
@@ -55,14 +60,14 @@
         {% if product_option.name == "width" or product_option.name == "length" or product_option.name == "diameter" %}type=number step=any{% endif %}
       />
     {% else %}
-      {% if labelCaps == "SIZEx" %}
+      {% if labelCaps == "SIZE" and allow_custom_sizes %}
         <div class="customSizeHolder" style="display: none;justify-content: center;align-items: center;">
           <input type="number" name="customWidth" step="0.25" required form="custom" placeholder="Width" data-custom class="color-scheme-3 variant-option__select-wrapper contact-form__input" />
           <span>&nbsp;x&nbsp;</span>
           <input type="number" name="customHeight" step="0.25" required form="custom" placeholder="Height" data-custom class="color-scheme-3 variant-option__select-wrapper contact-form__input" />
         </div>
       {% endif %}
-      {% if labelCaps == "QTYx" %}
+      {% if labelCaps == "QTY" and allow_custom_quantity %}
         <input type="number" name="customQty" required form="custom" placeholder="Quantity" data-custom class="color-scheme-3 variant-option__select-wrapper contact-form__input" style="display:none;"/>
       {% endif %}
       <div class="variant-option__select-wrapper">

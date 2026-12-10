@@ -35,6 +35,11 @@ var minCustomWidthHeight = sizeFld ? Array.from(sizeFld?.querySelectorAll("optio
 
 Array.from([customWidth, customHeight]).filter(field => field).forEach(field => field.setAttribute("min",minCustomWidthHeight));
 
+if (customQty && qtyFld) {
+  const maxQty = Math.max(...Array.from(qtyFld.options).map(o => o.value * 1).filter(Boolean));
+  if (maxQty) customQty.setAttribute("max", maxQty);
+}
+
 customQtyCheck?.addEventListener("change",function(){
   customQty.style.display = this.checked ? "block" : "none";
   customQty.setAttribute("form",this.checked ? "" : "custom");
